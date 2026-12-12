@@ -150,10 +150,10 @@ jobs:
             fs.appendFileSync(process.env.GITHUB_ENV, `SELF_TEST_SIGN_KEY=${seed}\nSELF_TEST_PUB_KEY=${pub}\n`);
           '
 
-      - name: Self-test action mode=check (downloads & verifies v0.13.0 release binary)
+      - name: Self-test action mode=check (downloads & verifies v0.14.0 release binary)
         uses: ./
         with:
-          vulpi-version: v0.13.0
+          vulpi-version: v0.14.0
           v-version: 60dc7622e6bc12996707172281b0e2dc8ee8445a
           project-path: ${{ runner.temp }}/fixture-app
           mode: check
@@ -162,7 +162,7 @@ jobs:
         id: bundle_step
         uses: ./
         with:
-          vulpi-version: v0.13.0
+          vulpi-version: latest
           v-version: none
           project-path: ${{ runner.temp }}/fixture-app
           mode: bundle

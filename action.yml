@@ -7,7 +7,7 @@ branding:
 
 inputs:
   vulpi-version:
-    description: Vulpi CLI release version/tag to install (e.g. latest, v0.13.0, 0.13.0)
+    description: Vulpi CLI release version/tag to install (e.g. latest, v0.14.0, 0.14.0)
     required: false
     default: latest
   v-version:
