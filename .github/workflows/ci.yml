@@ -150,10 +150,20 @@ jobs:
             fs.appendFileSync(process.env.GITHUB_ENV, `SELF_TEST_SIGN_KEY=${seed}\nSELF_TEST_PUB_KEY=${pub}\n`);
           '
 
-      - name: Self-test action mode=check (downloads & verifies v0.16.0 release binary)
+      - name: Resolve latest Vulpi release tag
+        id: latest_vulpi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$(gh release view --repo vulpi-apps/vulpi --json tagName -q .tagName)"
+          echo "Resolved latest vulpi tag: $tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Self-test action mode=check (downloads & verifies latest release binary)
         uses: ./
         with:
-          vulpi-version: v0.16.0
+          vulpi-version: ${{ steps.latest_vulpi.outputs.tag }}
           v-version: 60dc7622e6bc12996707172281b0e2dc8ee8445a
           project-path: ${{ runner.temp }}/fixture-app
           mode: check

@@ -1,5 +1,9 @@
 # Vulpi GitHub Action (`vulpi-apps/action`)
 
+[![CI](https://github.com/vulpi-apps/action/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vulpi-apps/action/actions/workflows/ci.yml)
+[![Action Release](https://img.shields.io/github/v/release/vulpi-apps/action?style=flat&label=action)](https://github.com/vulpi-apps/action/releases/latest)
+[![Vulpi Release](https://img.shields.io/github/v/release/vulpi-apps/vulpi?include_prereleases&style=flat&color=EA580C&label=vulpi)](https://github.com/vulpi-apps/vulpi/releases/latest)
+
 Official composite GitHub Action to install, SHA-256-verify, check, build, and
 bundle [Vulpi](https://github.com/vulpi-apps/vulpi) desktop applications on
 Linux, macOS, and Windows runners.
@@ -75,7 +79,7 @@ jobs:
 
 | Input | Default | Description |
 |---|---|---|
-| `vulpi-version` | `latest` | Vulpi CLI release tag (`latest`, `v0.16.0`, `0.16.0`). |
+| `vulpi-version` | `latest` | Vulpi CLI release tag (`latest`, or an explicit tag such as `vX.Y.Z` / `X.Y.Z`). |
 | `v-version` | `60dc7622e6bc12996707172281b0e2dc8ee8445a` | V compiler version or SHA for `vlang/setup-v` (`none` to skip). |
 | `project-path` | `.` | Path to the Vulpi project directory. |
 | `mode` | `build` | Execution mode: `check`, `build`, or `bundle`. |

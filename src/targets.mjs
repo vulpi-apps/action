@@ -179,7 +179,7 @@ export function resolveHostTarget(options = {}) {
 }
 
 /**
- * Normalize a requested Vulpi version string (`latest`, `0.13.0`, `v0.13.0`).
+ * Normalize a requested Vulpi version string (`latest`, `X.Y.Z`, `vX.Y.Z`).
  * @param {string | undefined} rawVersion
  * @returns {string}
  */
