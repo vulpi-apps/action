@@ -15,6 +15,6 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "lint:syntax": "node --check src/errors.mjs && node --check src/targets.mjs && node --check src/checksums.mjs && node --check src/archive.mjs && node --check src/manifest.mjs && node --check src/installer.mjs && node --check src/runner.mjs && node --check src/cli.mjs"
+    "lint:syntax": "node --check src/errors.mjs && node --check src/targets.mjs && node --check src/checksums.mjs && node --check src/attestation.mjs && node --check src/archive.mjs && node --check src/manifest.mjs && node --check src/installer.mjs && node --check src/runner.mjs && node --check src/cli.mjs"
   }
 }

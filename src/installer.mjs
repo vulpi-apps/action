@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { extractBinaryFromArchive } from "./archive.mjs";
+import { shouldVerifyAttestation, parseVerifyAttestationMode, verifyArchiveAttestation } from "./attestation.mjs";
 import { resolveExpectedSha256, verifyFileSha256 } from "./checksums.mjs";
 import { ActionError } from "./errors.mjs";
 import { normalizeVulpiTag, resolveHostTarget, selectReleaseAsset } from "./targets.mjs";
@@ -180,7 +181,7 @@ export function buildVulpiFromSource(options) {
  * Install the `vulpi` CLI binary from GitHub Releases (with SHA-256 verification)
  * or fall back to building from `vulpi-apps/vulpi` source when `buildFromSource` is true
  * or when no release asset exists for the host target yet.
- * @param {{ vulpiVersion?: string, buildFromSource?: boolean, fallbackOnMissingAsset?: boolean, requireChecksum?: boolean, explicitSha256?: string, githubToken?: string, repo?: string, cacheDir?: string, platform?: string, arch?: string, libc?: "glibc" | "musl" | null, targetOverride?: string, fetchFn?: typeof fetch, spawnSyncFn?: typeof spawnSync, homeDir?: string }} [options]
+ * @param {{ vulpiVersion?: string, buildFromSource?: boolean, fallbackOnMissingAsset?: boolean, requireChecksum?: boolean, explicitSha256?: string, verifyAttestation?: "auto" | "true" | "false", githubToken?: string, repo?: string, cacheDir?: string, platform?: string, arch?: string, libc?: "glibc" | "musl" | null, targetOverride?: string, fetchFn?: typeof fetch, spawnSyncFn?: typeof spawnSync, homeDir?: string }} [options]
  */
 export async function installVulpiCli(options = {}) {
 	const platform = options.platform ?? process.platform;
@@ -271,6 +272,20 @@ export async function installVulpiCli(options = {}) {
 			verifiedSha256 = verifyFileSha256(archivePath, expected.sha256);
 		}
 
+		// Checksums published next to the archive prove integrity only; build
+		// provenance additionally proves the archive came from the release workflow.
+		const attestationMode = parseVerifyAttestationMode(options.verifyAttestation);
+		let attestationVerified = false;
+		if (shouldVerifyAttestation(attestationMode, release)) {
+			verifyArchiveAttestation({
+				archivePath,
+				repo,
+				token: options.githubToken,
+				spawnSyncFn: options.spawnSyncFn,
+			});
+			attestationVerified = true;
+		}
+
 		const binDir = path.join(cacheDir, "releases", resolvedTag, target.slug);
 		const binaryPath = extractBinaryFromArchive(archivePath, binDir, target.binaryName, { platform });
 
@@ -282,6 +297,7 @@ export async function installVulpiCli(options = {}) {
 			assetName: asset.name,
 			sha256: verifiedSha256,
 			checksumSource: expected?.source ?? null,
+			attestationVerified,
 			target: target.slug,
 		};
 	} finally {

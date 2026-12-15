@@ -58,6 +58,10 @@ inputs:
     description: Fallback to building vulpi CLI from vulpi-apps/vulpi source when true or when no release asset exists for the host target
     required: false
     default: "false"
+  verify-attestation:
+    description: Verify SLSA build provenance of the downloaded vulpi CLI archive with "gh attestation verify" ("auto" verifies when the release publishes provenance, "true" always, "false" never)
+    required: false
+    default: auto
   github-token:
     description: GitHub token used for GitHub Releases API requests
     required: false
@@ -104,6 +108,7 @@ runs:
         INPUT_UPDATER_CHANNEL: ${{ inputs.updater-channel }}
         INPUT_UPDATER_BASE_URL: ${{ inputs.updater-base-url }}
         INPUT_BUILD_FROM_SOURCE: ${{ inputs.build-from-source }}
+        INPUT_VERIFY_ATTESTATION: ${{ inputs.verify-attestation }}
         INPUT_GITHUB_TOKEN: ${{ inputs.github-token }}
       run: node "$VULPI_ACTION_PATH/src/cli.mjs"
 

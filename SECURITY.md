@@ -11,6 +11,10 @@ rather than opening a public issue.
 - **SHA-256 Verification:** Downloaded `vulpi` CLI release archives are verified
   against `SHA256SUMS`, `.sha256` sidecars, or GitHub Release digests before
   extraction; unverified downloads fail closed.
+- **Build Provenance:** When the release publishes SLSA provenance
+  (`verify-attestation: auto`, the default) or `verify-attestation: "true"`, the
+  archive is verified with `gh attestation verify` as built by the `vulpi`
+  release workflow before extraction; a failure or a missing `gh` fails closed.
 - **Archive Safety:** Archive entry paths are checked for directory traversal,
   NUL bytes, symlinks, and absolute paths prior to staging.
 - **No Secret Exposure:** Signing keys are read exclusively by name from the

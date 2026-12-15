@@ -19,6 +19,7 @@ async function main() {
 			updaterChannel: readInput("updater-channel") || "stable",
 			updaterBaseUrl: readInput("updater-base-url"),
 			buildFromSource: readInput("build-from-source") || "false",
+			verifyAttestation: readInput("verify-attestation") || "auto",
 			githubToken: readInput("github-token") || process.env.GITHUB_TOKEN || "",
 		});
 		console.log(

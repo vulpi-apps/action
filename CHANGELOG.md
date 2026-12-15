@@ -2,6 +2,13 @@
 
 All notable changes to `vulpi-apps/action` are documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- `verify-attestation` input (default `auto`): verify SLSA build provenance of
+  the downloaded `vulpi` CLI archive with `gh attestation verify` and fail closed.
+
 ## [1.0.2] - 2026-12-13
 
 ### Changed

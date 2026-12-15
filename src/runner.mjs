@@ -152,6 +152,7 @@ export async function runAction(rawOptions = {}) {
 		buildFromSource,
 		githubToken: rawOptions.githubToken ? String(rawOptions.githubToken) : env.GITHUB_TOKEN,
 		cacheDir: rawOptions.cacheDir ? String(rawOptions.cacheDir) : undefined,
+		verifyAttestation: rawOptions.verifyAttestation,
 		explicitSha256: rawOptions.explicitSha256 ? String(rawOptions.explicitSha256) : undefined,
 		fallbackOnMissingAsset: rawOptions.fallbackOnMissingAsset,
 		platform: rawOptions.platform,

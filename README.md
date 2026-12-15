@@ -92,6 +92,7 @@ jobs:
 | `upload-artifacts` | `"false"` | Upload `artifacts-dir` via `actions/upload-artifact`. |
 | `artifact-name` | `vulpi-artifacts` | Artifact name used when `upload-artifacts` is `"true"`. |
 | `build-from-source` | `"false"` | Build `vulpi` CLI from `vulpi-apps/vulpi` source. |
+| `verify-attestation` | `auto` | Verify SLSA build provenance of the downloaded CLI archive with `gh attestation verify` (`auto`: when the release publishes provenance; `true`: always; `false`: never). Fails closed. |
 | `github-token` | `${{ github.token }}` | Token for GitHub Releases API requests. |
 
 ## Outputs
