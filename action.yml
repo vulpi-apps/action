@@ -92,10 +92,48 @@ runs:
   using: composite
   steps:
     - name: Setup V compiler
+      id: setup-v
       if: inputs.v-version != 'none'
+      continue-on-error: true
       uses: vlang/setup-v@39e85ebb450a46c4411a8c23f3fd241e354bdc62
       with:
         version: ${{ inputs.v-version }}
+
+    - name: Bootstrap pinned V commit fallback
+      if: inputs.v-version != 'none' && steps.setup-v.outcome != 'success'
+      shell: bash
+      env:
+        PINNED_V_VERSION: ${{ inputs.v-version }}
+      run: |
+        set -euo pipefail
+        if ! [[ "$PINNED_V_VERSION" =~ ^[0-9a-f]{40}$ ]]; then
+          echo "::error::Setup V compiler failed for version '$PINNED_V_VERSION'"
+          exit 1
+        fi
+        v_dir="${RUNNER_TOOL_CACHE}/v-pinned/${PINNED_V_VERSION}"
+        if [ ! -x "$v_dir/v" ] && [ ! -x "$v_dir/v.exe" ]; then
+          rm -rf "$v_dir"
+          git clone --filter=blob:none https://github.com/vlang/v "$v_dir"
+          git -C "$v_dir" checkout --detach "$PINNED_V_VERSION"
+          commit_ts="$(git -C "$v_dir" show -s --format=%cI HEAD)"
+          git clone --depth=200 https://github.com/vlang/vc "$v_dir/vc"
+          vc_rev="$(git -C "$v_dir/vc" rev-list -n 1 --before="$commit_ts" HEAD || git -C "$v_dir/vc" rev-list -n 1 HEAD)"
+          if [ -z "$vc_rev" ]; then
+            vc_rev="HEAD"
+          fi
+          git -C "$v_dir/vc" checkout --detach "$vc_rev"
+          if [[ "${OSTYPE:-}" == msys* || "${OSTYPE:-}" == cygwin* || "$(uname -s)" == MINGW* || "$(uname -s)" == MSYS* ]]; then
+            cc -std=gnu99 -w -o "$v_dir/v1.exe" "$v_dir/vc/v_win.c" -lws2_32
+            "$v_dir/v1.exe" -no-parallel -o "$v_dir/v" "$v_dir/cmd/v"
+            rm -f "$v_dir/v1.exe"
+          else
+            cc -std=gnu99 -w -o "$v_dir/v1" "$v_dir/vc/v.c" -lm -lpthread
+            "$v_dir/v1" -no-parallel -o "$v_dir/v" "$v_dir/cmd/v"
+            rm -f "$v_dir/v1"
+          fi
+        fi
+        echo "$v_dir" >> "$GITHUB_PATH"
+        "$v_dir/v" version
 
     - name: Run Vulpi Action
       id: run-vulpi
