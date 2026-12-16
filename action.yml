@@ -131,6 +131,7 @@ runs:
             "$v_dir/v1" -no-parallel -o "$v_dir/v" "$v_dir/cmd/v"
             rm -f "$v_dir/v1"
           fi
+          make -C "$v_dir" fresh_tcc || true
         fi
         echo "$v_dir" >> "$GITHUB_PATH"
         "$v_dir/v" version
