@@ -2,6 +2,50 @@ import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import { ActionError } from "./errors.mjs";
 
+export const VALID_ACTION_TARGETS = Object.freeze(["auto", "linux", "macos", "windows", "android", "ios", "ios-sim"]);
+
+export const MOBILE_ACTION_TARGETS = Object.freeze(["android", "ios", "ios-sim"]);
+
+/**
+ * Normalize and validate the `target` action input (`auto`, desktop OS, or mobile target).
+ * @param {string | undefined} rawTarget
+ * @returns {string}
+ */
+export function normalizeActionTarget(rawTarget) {
+	const clean = String(rawTarget ?? "auto").trim().toLowerCase();
+	if (!clean || clean === "auto" || clean === "desktop") {
+		return "auto";
+	}
+	if (!VALID_ACTION_TARGETS.includes(clean)) {
+		throw new ActionError(
+			"INVALID_INPUT",
+			`Invalid target "${rawTarget}". Supported targets: ${VALID_ACTION_TARGETS.join(", ")}.`,
+		);
+	}
+	return clean;
+}
+
+/**
+ * Report whether `target` is a mobile build/bundle target (`android`, `ios`, `ios-sim`).
+ * @param {string} target
+ * @returns {boolean}
+ */
+export function isMobileTarget(target) {
+	return MOBILE_ACTION_TARGETS.includes(target);
+}
+
+/**
+ * Return the default `vulpi bundle --format` for `target`.
+ * @param {string} target
+ * @returns {string}
+ */
+export function defaultBundleFormatForTarget(target) {
+	if (target === "android") return "apk";
+	if (target === "ios-sim") return "ios-app";
+	if (target === "ios") return "ipa";
+	return "bundle";
+}
+
 export const SUPPORTED_TARGETS = Object.freeze({
 	"linux-x86_64": Object.freeze({
 		slug: "linux-x86_64",

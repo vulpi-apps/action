@@ -158,7 +158,7 @@ export function verifyUpdaterManifestSignature(manifest, publicKeyHex) {
 	return crypto.verify(null, Buffer.from(payload, "utf8"), pubKey, sig);
 }
 
-const ARTIFACT_PRIORITY = [".deb", ".appimage", ".rpm", ".dmg", ".pkg", ".msi", ".exe", ".tar.gz", ".zip"];
+const ARTIFACT_PRIORITY = [".deb", ".appimage", ".rpm", ".dmg", ".pkg", ".msi", ".exe", ".apk", ".aab", ".ipa", ".tar.gz", ".zip"];
 
 /**
  * Select the primary distributable artifact entry from checksums entries.

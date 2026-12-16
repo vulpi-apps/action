@@ -12,6 +12,7 @@ async function main() {
 			vulpiVersion: readInput("vulpi-version") || "latest",
 			projectPath: readInput("project-path") || ".",
 			mode: readInput("mode") || "build",
+			target: readInput("target") || "auto",
 			bundleFormats: readInput("bundle-formats") || "bundle",
 			frontendBuildCommand: readInput("frontend-build-command"),
 			generateUpdaterManifest: readInput("generate-updater-manifest") || "false",

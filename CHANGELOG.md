@@ -6,8 +6,16 @@ All notable changes to `vulpi-apps/action` are documented in this file.
 
 ### Added
 
+- `target` input (`auto`, `linux`, `macos`, `windows`, `android`, `ios`, `ios-sim`)
+  for `build` and `bundle` modes, plus recursive mobile bundle artifact
+  collection (`.apk`, `.aab`, `.app`, `.ipa`) excluding `stage/` directories.
 - `verify-attestation` input (default `auto`): verify SLSA build provenance of
   the downloaded `vulpi` CLI archive with `gh attestation verify` and fail closed.
+
+### Changed
+
+- Aligned default `v-version` input in `action.yml` and CI self-test to V 0.5.3
+  commit `4446856e74ef128041009d756a0edbf8967a7130`.
 
 ## [1.0.2] - 2026-12-13
 

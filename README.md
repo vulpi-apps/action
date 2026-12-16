@@ -5,8 +5,8 @@
 [![Vulpi Release](https://img.shields.io/github/v/release/vulpi-apps/vulpi?include_prereleases&style=flat&color=EA580C&label=vulpi)](https://github.com/vulpi-apps/vulpi/releases/latest)
 
 Official composite GitHub Action to install, SHA-256-verify, check, build, and
-bundle [Vulpi](https://github.com/vulpi-apps/vulpi) desktop applications on
-Linux, macOS, and Windows runners.
+bundle [Vulpi](https://github.com/vulpi-apps/vulpi) desktop and mobile
+applications on Linux, macOS, and Windows runners.
 
 ## Features
 
@@ -17,8 +17,10 @@ Linux, macOS, and Windows runners.
 - **Automatic Source Fallback:** Falls back to building `cmd/vulpi` from
   source when `build-from-source: 'true'` or when a release asset is not yet
   published for the host target.
-- **Supported Targets:** `linux-x86_64`, `linux-arm64`, `darwin-x86_64`,
-  `darwin-arm64`, `windows-x86_64`, and `windows-arm64`.
+- **Supported Targets:** Desktop (`linux-x86_64`, `linux-arm64`,
+  `darwin-x86_64`, `darwin-arm64`, `windows-x86_64`, `windows-arm64`) and
+  mobile (`android`, `ios`, `ios-sim` with `.apk`, `.aab`, `.app`, and `.ipa`
+  bundle artifact collection).
 - **Full Build Lifecycle:** Runs optional `frontend-build-command`, executes
   `vulpi check`, `vulpi build`, or `vulpi bundle` (across requested
   `bundle-formats`), collects artifacts, and generates deterministic
@@ -80,10 +82,11 @@ jobs:
 | Input | Default | Description |
 |---|---|---|
 | `vulpi-version` | `latest` | Vulpi CLI release tag (`latest`, or an explicit tag such as `vX.Y.Z` / `X.Y.Z`). |
-| `v-version` | `60dc7622e6bc12996707172281b0e2dc8ee8445a` | V compiler version or SHA for `vlang/setup-v` (`none` to skip). |
+| `v-version` | `4446856e74ef128041009d756a0edbf8967a7130` | V compiler version or SHA for `vlang/setup-v` (`none` to skip). |
 | `project-path` | `.` | Path to the Vulpi project directory. |
 | `mode` | `build` | Execution mode: `check`, `build`, or `bundle`. |
-| `bundle-formats` | `bundle` | Comma-separated formats for `mode: bundle` (e.g. `bundle,deb`). |
+| `target` | `auto` | Build/bundle target (`auto`, `linux`, `macos`, `windows`, `android`, `ios`, `ios-sim`). |
+| `bundle-formats` | `bundle` | Comma-separated formats for `mode: bundle` (e.g. `bundle,deb`, `apk,aab`, `ios-app`, `ipa`; defaults to `apk`/`ios-app`/`ipa` for mobile targets). |
 | `frontend-build-command` | `""` | Optional shell command executed in `project-path` before `vulpi`. |
 | `generate-updater-manifest` | `"false"` | Emit ADR-0008 `updater-manifest.json` in `artifacts-dir`. |
 | `signing-key-env` | `""` | Env var name holding a hex Ed25519 32-byte seed or 64-byte key. |

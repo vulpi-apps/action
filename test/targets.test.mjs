@@ -3,7 +3,10 @@ import { describe, it } from "node:test";
 import { ActionError } from "../src/errors.mjs";
 import {
 	candidateAssetNames,
+	defaultBundleFormatForTarget,
 	detectLinuxLibc,
+	isMobileTarget,
+	normalizeActionTarget,
 	normalizeVulpiTag,
 	resolveHostTarget,
 	selectReleaseAsset,
@@ -113,5 +116,24 @@ describe("targets", () => {
 		};
 		assert.equal(selectReleaseAsset(release, target), null);
 		assert.ok(candidateAssetNames("v0.13.0", target).includes("vulpi-cli-v0.13.0-darwin-arm64.tar.gz"));
+	});
+
+	it("normalizes action targets and resolves mobile default bundle formats", () => {
+		assert.equal(normalizeActionTarget(undefined), "auto");
+		assert.equal(normalizeActionTarget("desktop"), "auto");
+		assert.equal(normalizeActionTarget("ANDROID"), "android");
+		assert.equal(normalizeActionTarget("ios-sim"), "ios-sim");
+		assert.equal(isMobileTarget("android"), true);
+		assert.equal(isMobileTarget("ios"), true);
+		assert.equal(isMobileTarget("ios-sim"), true);
+		assert.equal(isMobileTarget("auto"), false);
+		assert.equal(defaultBundleFormatForTarget("android"), "apk");
+		assert.equal(defaultBundleFormatForTarget("ios-sim"), "ios-app");
+		assert.equal(defaultBundleFormatForTarget("ios"), "ipa");
+		assert.equal(defaultBundleFormatForTarget("auto"), "bundle");
+		assert.throws(
+			() => normalizeActionTarget("xbox"),
+			(err) => err instanceof ActionError && err.code === "INVALID_INPUT",
+		);
 	});
 });

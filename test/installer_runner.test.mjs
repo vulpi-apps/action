@@ -353,6 +353,92 @@ describe("installer and runner", () => {
 		);
 	});
 
+	it("supports mobile targets (android, ios-sim) and collects mobile bundle artifacts while skipping stage dirs", async () => {
+		const dir = makeTempDir();
+		const projectDir = path.join(dir, "mobile-app");
+		fs.mkdirSync(projectDir, { recursive: true });
+		fs.writeFileSync(
+			path.join(projectDir, "v.mod"),
+			"Module {\n\tname: 'mobile_app'\n\tversion: '0.1.0'\n}\n",
+		);
+
+		const binDir = path.join(dir, "bin");
+		fs.mkdirSync(binDir, { recursive: true });
+		const fakeVulpi = path.join(binDir, "vulpi");
+		fs.writeFileSync(fakeVulpi, "stub");
+
+		const calls = [];
+		const res = await runAction({
+			projectPath: projectDir,
+			mode: "bundle",
+			target: "android",
+			bundleFormats: "apk,aab",
+			env: { GITHUB_REPOSITORY: "vulpi-apps/mobile-app" },
+			installVulpiCliFn: async () => ({
+				binaryPath: fakeVulpi,
+				binDir,
+				version: "v0.18.0",
+				source: "release",
+			}),
+			spawnSyncFn: (_cmd, args) => {
+				calls.push(args);
+				const androidDir = path.join(projectDir, "target", "mobile", "android");
+				fs.mkdirSync(path.join(androidDir, "stage"), { recursive: true });
+				fs.writeFileSync(path.join(androidDir, "stage", "vulpi_android.c"), "// temp");
+				if (args.includes("apk")) {
+					fs.writeFileSync(path.join(androidDir, "mobile_app-release.apk"), "apk-bytes");
+				}
+				if (args.includes("aab")) {
+					fs.writeFileSync(path.join(androidDir, "mobile_app-release.aab"), "aab-bytes");
+				}
+				return { status: 0 };
+			},
+		});
+
+		assert.deepEqual(calls, [
+			["bundle", "--format", "apk", "."],
+			["bundle", "--format", "aab", "."],
+		]);
+		const relPaths = res.artifacts.map((a) => a.path);
+		assert.ok(relPaths.includes("mobile/android/mobile_app-release.apk"));
+		assert.ok(relPaths.includes("mobile/android/mobile_app-release.aab"));
+		assert.ok(!relPaths.some((p) => p.includes("stage")));
+	});
+
+	it("supports ios-sim default bundle format (ios-app) and collects .app bundle files", async () => {
+		const dir = makeTempDir();
+		const projectDir = path.join(dir, "ios-app");
+		fs.mkdirSync(projectDir, { recursive: true });
+		fs.writeFileSync(
+			path.join(projectDir, "v.mod"),
+			"Module {\n\tname: 'ios_app'\n\tversion: '0.1.0'\n}\n",
+		);
+
+		const calls = [];
+		const res = await runAction({
+			projectPath: projectDir,
+			mode: "bundle",
+			target: "ios-sim",
+			env: { GITHUB_REPOSITORY: "vulpi-apps/ios-app" },
+			installVulpiCliFn: async () => ({
+				binaryPath: "vulpi",
+				binDir: dir,
+				version: "v0.18.0",
+				source: "release",
+			}),
+			spawnSyncFn: (_cmd, args) => {
+				calls.push(args);
+				const appDir = path.join(projectDir, "target", "mobile", "ios-sim", "Ios_app.app");
+				fs.mkdirSync(appDir, { recursive: true });
+				fs.writeFileSync(path.join(appDir, "Info.plist"), "<plist/>");
+				return { status: 0 };
+			},
+		});
+
+		assert.deepEqual(calls, [["bundle", "--format", "ios-app", "."]]);
+		assert.ok(res.artifacts.some((a) => a.path === "mobile/ios-sim/Ios_app.app/Info.plist"));
+	});
+
 	it("emits GitHub annotation error and exits 1 from cli.mjs on invalid mode", () => {
 		const res = spawnSync(process.execPath, ["src/cli.mjs"], {
 			cwd: path.resolve(import.meta.dirname, ".."),

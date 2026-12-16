@@ -5,6 +5,7 @@ import { generateChecksumsFile } from "./checksums.mjs";
 import { ActionError } from "./errors.mjs";
 import { installVulpiCli } from "./installer.mjs";
 import { buildUpdaterManifest, readProjectMeta } from "./manifest.mjs";
+import { defaultBundleFormatForTarget, isMobileTarget, normalizeActionTarget } from "./targets.mjs";
 
 const VALID_MODES = new Set(["check", "build", "bundle"]);
 
@@ -62,7 +63,7 @@ function copyDirContents(srcDir, destDir) {
 		const srcPath = path.join(srcDir, entry.name);
 		const destPath = path.join(destDir, entry.name);
 		if (entry.isDirectory()) {
-			if (entry.name === "staging") continue;
+			if (entry.name === "staging" || entry.name === "stage" || entry.name.endsWith("-stage")) continue;
 			copyDirContents(srcPath, destPath);
 		} else if (entry.isFile()) {
 			fs.copyFileSync(srcPath, destPath);
@@ -71,7 +72,7 @@ function copyDirContents(srcDir, destDir) {
 }
 
 /**
- * Collect built/bundled outputs from `<projectDir>/target/{release,bundle,package}` into `artifactsDir`.
+ * Collect built/bundled outputs from `<projectDir>/target/{release,bundle,package,mobile}` into `artifactsDir`.
  * @param {string} projectDir
  * @param {string} artifactsDir
  */
@@ -82,6 +83,7 @@ export function collectArtifacts(projectDir, artifactsDir) {
 	const releaseDir = path.join(projectDir, "target", "release");
 	const bundleDir = path.join(projectDir, "target", "bundle");
 	const packageDir = path.join(projectDir, "target", "package");
+	const mobileDir = path.join(projectDir, "target", "mobile");
 
 	if (fs.existsSync(packageDir)) {
 		copyDirContents(packageDir, artifactsDir);
@@ -91,6 +93,9 @@ export function collectArtifacts(projectDir, artifactsDir) {
 	}
 	if (fs.existsSync(releaseDir)) {
 		copyDirContents(releaseDir, path.join(artifactsDir, "release"));
+	}
+	if (fs.existsSync(mobileDir)) {
+		copyDirContents(mobileDir, path.join(artifactsDir, "mobile"));
 	}
 	return artifactsDir;
 }
@@ -138,7 +143,13 @@ export async function runAction(rawOptions = {}) {
 		throw new ActionError("INVALID_INPUT", `Project path does not exist or is not a directory: "${projectPath}".`);
 	}
 
-	const bundleFormats = parseBundleFormats(rawOptions.bundleFormats);
+	const target = normalizeActionTarget(rawOptions.target);
+	const rawFormats = rawOptions.bundleFormats;
+	const parsedFormats = parseBundleFormats(rawFormats);
+	const bundleFormats =
+		isMobileTarget(target) && (rawFormats === undefined || String(rawFormats).trim() === "" || String(rawFormats).trim() === "bundle")
+			? [defaultBundleFormatForTarget(target)]
+			: parsedFormats;
 	const frontendBuildCommand = String(rawOptions.frontendBuildCommand ?? "").trim();
 	const generateUpdater = parseBooleanInput(rawOptions.generateUpdaterManifest, false);
 	const signingKeyEnv = String(rawOptions.signingKeyEnv ?? "").trim();
@@ -179,17 +190,21 @@ export async function runAction(rawOptions = {}) {
 			spawnSyncFn,
 		});
 	} else if (mode === "build") {
-		runCommand(installed.binaryPath, ["build", "."], {
+		const buildArgs = target === "auto" ? ["build", "."] : ["build", "--target", target, "."];
+		runCommand(installed.binaryPath, buildArgs, {
 			cwd: projectPath,
 			env,
 			spawnSyncFn,
 		});
 	} else if (mode === "bundle") {
-		runCommand(installed.binaryPath, ["build", "."], {
-			cwd: projectPath,
-			env,
-			spawnSyncFn,
-		});
+		if (!isMobileTarget(target)) {
+			const buildArgs = target === "auto" ? ["build", "."] : ["build", "--target", target, "."];
+			runCommand(installed.binaryPath, buildArgs, {
+				cwd: projectPath,
+				env,
+				spawnSyncFn,
+			});
+		}
 		for (const fmt of bundleFormats) {
 			const args = fmt === "bundle" ? ["bundle", "."] : ["bundle", "--format", fmt, "."];
 			runCommand(installed.binaryPath, args, {

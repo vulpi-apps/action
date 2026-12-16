@@ -13,7 +13,11 @@ inputs:
   v-version:
     description: V compiler version or commit SHA to install via vlang/setup-v (set to "none" to skip)
     required: false
-    default: 60dc7622e6bc12996707172281b0e2dc8ee8445a
+    default: 4446856e74ef128041009d756a0edbf8967a7130
+  target:
+    description: Target platform for build/bundle (auto, linux, macos, windows, android, ios, ios-sim)
+    required: false
+    default: auto
   project-path:
     description: Path to the Vulpi project directory
     required: false
@@ -101,6 +105,7 @@ runs:
         INPUT_VULPI_VERSION: ${{ inputs.vulpi-version }}
         INPUT_PROJECT_PATH: ${{ inputs.project-path }}
         INPUT_MODE: ${{ inputs.mode }}
+        INPUT_TARGET: ${{ inputs.target }}
         INPUT_BUNDLE_FORMATS: ${{ inputs.bundle-formats }}
         INPUT_FRONTEND_BUILD_COMMAND: ${{ inputs.frontend-build-command }}
         INPUT_GENERATE_UPDATER_MANIFEST: ${{ inputs.generate-updater-manifest }}
