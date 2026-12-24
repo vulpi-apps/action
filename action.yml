@@ -50,6 +50,10 @@ inputs:
     description: HTTPS base URL prefix for updater-manifest.json download URLs
     required: false
     default: ""
+  updater-ttl:
+    description: Validity window in seconds for signed v2 updater manifests (defaults to 2592000 / 30 days)
+    required: false
+    default: ""
   upload-artifacts:
     description: Upload collected artifacts directory via actions/upload-artifact
     required: false
@@ -151,6 +155,7 @@ runs:
         INPUT_SIGNING_KEY_ENV: ${{ inputs.signing-key-env }}
         INPUT_UPDATER_CHANNEL: ${{ inputs.updater-channel }}
         INPUT_UPDATER_BASE_URL: ${{ inputs.updater-base-url }}
+        INPUT_UPDATER_TTL: ${{ inputs.updater-ttl }}
         INPUT_BUILD_FROM_SOURCE: ${{ inputs.build-from-source }}
         INPUT_VERIFY_ATTESTATION: ${{ inputs.verify-attestation }}
         INPUT_GITHUB_TOKEN: ${{ inputs.github-token }}
