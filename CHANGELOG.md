@@ -2,15 +2,23 @@
 
 All notable changes to `vulpi-apps/action` are documented in this file.
 
-## [Unreleased]
+## [1.2.0] - 2026-12-24
+
+### Added
+
+- ADR-0008 v2 signed updater manifest generation with per-target platform binding
+  (`targets` map), `updater-ttl` validity window input (default 30 days), and
+  multi-runner matrix manifest merge support (`#10`).
+
+## [1.1.0] - 2026-12-16
 
 ### Added
 
 - `target` input (`auto`, `linux`, `macos`, `windows`, `android`, `ios`, `ios-sim`)
   for `build` and `bundle` modes, plus recursive mobile bundle artifact
-  collection (`.apk`, `.aab`, `.app`, `.ipa`) excluding `stage/` directories.
+  collection (`.apk`, `.aab`, `.app`, `.ipa`) excluding `stage/` directories (`#9`).
 - `verify-attestation` input (default `auto`): verify SLSA build provenance of
-  the downloaded `vulpi` CLI archive with `gh attestation verify` and fail closed.
+  the downloaded `vulpi` CLI archive with `gh attestation verify` and fail closed (`#7`).
 
 ### Changed
 

@@ -92,6 +92,7 @@ jobs:
 | `signing-key-env` | `""` | Env var name holding a hex Ed25519 32-byte seed or 64-byte key. |
 | `updater-channel` | `stable` | Release channel written into `updater-manifest.json`. |
 | `updater-base-url` | `""` | HTTPS base URL for download links (defaults to GitHub Releases). |
+| `updater-ttl` | `""` | Validity window in seconds for signed v2 updater manifests (defaults to `2592000` / 30 days). |
 | `upload-artifacts` | `"false"` | Upload `artifacts-dir` via `actions/upload-artifact`. |
 | `artifact-name` | `vulpi-artifacts` | Artifact name used when `upload-artifacts` is `"true"`. |
 | `build-from-source` | `"false"` | Build `vulpi` CLI from `vulpi-apps/vulpi` source. |
