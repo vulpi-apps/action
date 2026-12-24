@@ -19,6 +19,7 @@ async function main() {
 			signingKeyEnv: readInput("signing-key-env"),
 			updaterChannel: readInput("updater-channel") || "stable",
 			updaterBaseUrl: readInput("updater-base-url"),
+			updaterTtl: readInput("updater-ttl"),
 			buildFromSource: readInput("build-from-source") || "false",
 			verifyAttestation: readInput("verify-attestation") || "auto",
 			githubToken: readInput("github-token") || process.env.GITHUB_TOKEN || "",

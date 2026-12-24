@@ -202,16 +202,36 @@ jobs:
           cat "$CHECKSUMS_PATH"
           cat "$MANIFEST_PATH"
           (cd "$ARTIFACTS_DIR" && sha256sum -c "$CHECKSUMS_PATH")
+          test -f "$ARTIFACTS_DIR/updater-manifest-linux-x86_64.json"
+          "$VULPI_BINARY" update verify \
+            --manifest "$MANIFEST_PATH" \
+            --pub "$SELF_TEST_PUB_KEY" \
+            --current 0.1.0 \
+            --channel stable \
+            --platform linux \
+            --arch x86_64 \
+            --require-v2
           node --input-type=module -e '
             import fs from "node:fs";
             import assert from "node:assert/strict";
             import { verifyUpdaterManifestSignature } from "./src/manifest.mjs";
             const manifest = JSON.parse(fs.readFileSync(process.env.MANIFEST_PATH, "utf8"));
+            assert.equal(manifest.format_version, 2);
             assert.equal(manifest.version, "0.2.0");
             assert.equal(manifest.channel, "stable");
+            assert.equal(manifest.platform, "linux");
+            assert.equal(manifest.arch, "x86_64");
             assert.ok(manifest.url.startsWith("https://"));
-            assert.equal(verifyUpdaterManifestSignature(manifest, process.env.SELF_TEST_PUB_KEY), true);
-            console.log("Verified Ed25519 updater manifest signature!");
+            assert.ok(!manifest.url.endsWith(".deb"), "updater manifest should select installable binary over .deb");
+            assert.equal(
+              verifyUpdaterManifestSignature(manifest, process.env.SELF_TEST_PUB_KEY, {
+                channel: "stable",
+                platform: "linux",
+                arch: "x86_64",
+              }),
+              true,
+            );
+            console.log("Verified Ed25519 v2 updater manifest signature with both Node and vulpi CLI!");
           '
 
   ci-gate:

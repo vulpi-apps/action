@@ -8,7 +8,7 @@ import { afterEach, describe, it } from "node:test";
 import { sha256Buffer } from "../src/checksums.mjs";
 import { ActionError } from "../src/errors.mjs";
 import { installVulpiCli } from "../src/installer.mjs";
-import { verifyUpdaterManifestSignature } from "../src/manifest.mjs";
+import { signUpdaterManifest, verifyUpdaterManifestSignature } from "../src/manifest.mjs";
 import { runAction } from "../src/runner.mjs";
 
 const tempDirs = [];
@@ -250,6 +250,15 @@ describe("installer and runner", () => {
 				fs.writeFileSync(path.join(projectDir, "target", "bundle", "bin", "sample_app"), "bundle-bin");
 				return { status: 0 };
 			}
+			if (cmd === fakeVulpi && args[0] === "update" && args[1] === "sign") {
+				const inPath = args[args.indexOf("--manifest") + 1];
+				const keyPath = args[args.indexOf("--key") + 1];
+				const outPath = args[args.indexOf("--out") + 1];
+				const raw = JSON.parse(fs.readFileSync(inPath, "utf8"));
+				const key = fs.readFileSync(keyPath, "utf8").trim();
+				fs.writeFileSync(outPath, JSON.stringify(signUpdaterManifest(raw, key), null, 2), "utf8");
+				return { status: 0, stdout: "", stderr: "" };
+			}
 			return { status: 1 };
 		};
 
@@ -261,6 +270,8 @@ describe("installer and runner", () => {
 			generateUpdaterManifest: "true",
 			signingKeyEnv: "TEST_VULPI_SIGN_KEY",
 			updaterChannel: "beta",
+			platform: "linux",
+			arch: "x64",
 			env: {
 				GITHUB_REPOSITORY: "vulpi-apps/sample",
 				GITHUB_OUTPUT: outputFile,
@@ -276,15 +287,26 @@ describe("installer and runner", () => {
 			spawnSyncFn: mockSpawn,
 		});
 
-		assert.equal(executed.length, 4);
+		assert.equal(executed.length, 5);
 		assert.ok(fs.existsSync(result.checksumsPath));
 		assert.ok(fs.existsSync(result.updaterManifestPath));
+		assert.ok(fs.existsSync(path.join(result.artifactsDir, "updater-manifest-linux-x86_64.json")));
 
 		const manifest = JSON.parse(fs.readFileSync(result.updaterManifestPath, "utf8"));
+		assert.equal(manifest.format_version, 2);
 		assert.equal(manifest.version, "0.5.0");
 		assert.equal(manifest.channel, "beta");
-		assert.match(manifest.url, /sample-app_0\.5\.0_amd64\.deb$/);
-		assert.equal(verifyUpdaterManifestSignature(manifest, pubHex), true);
+		assert.equal(manifest.platform, "linux");
+		assert.equal(manifest.arch, "x86_64");
+		assert.match(manifest.url, /\/sample_app$/);
+		assert.equal(
+			verifyUpdaterManifestSignature(manifest, pubHex, {
+				channel: "beta",
+				platform: "linux",
+				arch: "x86_64",
+			}),
+			true,
+		);
 
 		const ghOut = fs.readFileSync(outputFile, "utf8");
 		assert.match(ghOut, /artifacts-dir=/);

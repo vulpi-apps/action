@@ -170,7 +170,11 @@ function collectFilesRecursive(rootDir, currentDir, excludeNames, out) {
 			collectFilesRecursive(rootDir, fullPath, excludeNames, out);
 		} else if (entry.isFile()) {
 			const relPosix = path.relative(rootDir, fullPath).split(path.sep).join("/");
-			if (!excludeNames.has(entry.name) && !excludeNames.has(relPosix)) {
+			if (
+				!excludeNames.has(entry.name) &&
+				!excludeNames.has(relPosix) &&
+				!/^updater-manifest-[^/]+\.json$/.test(entry.name)
+			) {
 				out.push({ fullPath, relPosix });
 			}
 		}

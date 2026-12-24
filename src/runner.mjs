@@ -4,7 +4,7 @@ import path from "node:path";
 import { generateChecksumsFile } from "./checksums.mjs";
 import { ActionError } from "./errors.mjs";
 import { installVulpiCli } from "./installer.mjs";
-import { buildUpdaterManifest, readProjectMeta } from "./manifest.mjs";
+import { buildUpdaterManifest, normalizeUpdaterArch, normalizeUpdaterPlatform, readProjectMeta } from "./manifest.mjs";
 import { defaultBundleFormatForTarget, isMobileTarget, normalizeActionTarget } from "./targets.mjs";
 
 const VALID_MODES = new Set(["check", "build", "bundle"]);
@@ -233,6 +233,17 @@ export async function runAction(rawOptions = {}) {
 		}
 
 		const meta = readProjectMeta(projectPath);
+		const manifestPlatform = normalizeUpdaterPlatform(
+			rawOptions.updaterPlatform ||
+				(target !== "auto" && !isMobileTarget(target) ? target : rawOptions.platform ?? process.platform),
+		);
+		const manifestArch = normalizeUpdaterArch(rawOptions.updaterArch || rawOptions.arch || process.arch);
+		const ttlRaw = String(rawOptions.updaterTtl ?? "").trim();
+		const ttlSec = ttlRaw ? Number.parseInt(ttlRaw, 10) : undefined;
+		if (ttlRaw && (!Number.isInteger(ttlSec) || ttlSec <= 0)) {
+			throw new ActionError("INVALID_INPUT", `Invalid updater-ttl "${ttlRaw}". Expected a positive integer number of seconds.`);
+		}
+
 		const manifest = buildUpdaterManifest({
 			version: meta.version,
 			artifacts: entries,
@@ -240,9 +251,19 @@ export async function runAction(rawOptions = {}) {
 			baseUrl: String(rawOptions.updaterBaseUrl ?? ""),
 			githubRepository: env.GITHUB_REPOSITORY,
 			signingKeyHex,
+			platform: manifestPlatform,
+			arch: manifestArch,
+			ttlSec,
+			vulpiBinary: installed.binaryPath,
+			spawnSyncFn,
 		});
+		const manifestJson = `${JSON.stringify(manifest, null, 2)}\n`;
 		updaterManifestPath = path.join(artifactsDir, "updater-manifest.json");
-		fs.writeFileSync(updaterManifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+		fs.writeFileSync(updaterManifestPath, manifestJson, "utf8");
+		if (manifest.platform && manifest.arch) {
+			const perTargetPath = path.join(artifactsDir, `updater-manifest-${manifest.platform}-${manifest.arch}.json`);
+			fs.writeFileSync(perTargetPath, manifestJson, "utf8");
+		}
 	}
 
 	const outputFile = env.GITHUB_OUTPUT;
