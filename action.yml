@@ -13,7 +13,7 @@ inputs:
   v-version:
     description: V compiler version or commit SHA to install via vlang/setup-v (set to "none" to skip)
     required: false
-    default: 4446856e74ef128041009d756a0edbf8967a7130
+    default: d339825c9603448b2cbff630078ffc2b746d5269
   target:
     description: Target platform for build/bundle (auto, linux, macos, windows, android, ios, ios-sim)
     required: false

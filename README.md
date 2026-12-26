@@ -82,7 +82,7 @@ jobs:
 | Input | Default | Description |
 |---|---|---|
 | `vulpi-version` | `latest` | Vulpi CLI release tag (`latest`, or an explicit tag such as `vX.Y.Z` / `X.Y.Z`). |
-| `v-version` | `4446856e74ef128041009d756a0edbf8967a7130` | V compiler version or SHA for `vlang/setup-v` (`none` to skip). |
+| `v-version` | `d339825c9603448b2cbff630078ffc2b746d5269` | V compiler version or SHA for `vlang/setup-v` (`none` to skip). |
 | `project-path` | `.` | Path to the Vulpi project directory. |
 | `mode` | `build` | Execution mode: `check`, `build`, or `bundle`. |
 | `target` | `auto` | Build/bundle target (`auto`, `linux`, `macos`, `windows`, `android`, `ios`, `ios-sim`). |
