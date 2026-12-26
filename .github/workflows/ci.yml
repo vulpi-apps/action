@@ -100,6 +100,10 @@ jobs:
     if: needs.changes.outputs.run_code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      # The standalone fixture-app has dependencies: [] (no ~/.vmodules/vulpi),
+      # which vulpi v0.25.0+ toolchain verification requires unless overridden.
+      VULPI_ALLOW_TOOLCHAIN_MISMATCH: "1"
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
