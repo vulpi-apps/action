@@ -164,7 +164,7 @@ jobs:
         uses: ./
         with:
           vulpi-version: ${{ steps.latest_vulpi.outputs.tag }}
-          v-version: 4446856e74ef128041009d756a0edbf8967a7130
+          v-version: d339825c9603448b2cbff630078ffc2b746d5269
           project-path: ${{ runner.temp }}/fixture-app
           mode: check
 
